@@ -1,4 +1,4 @@
-import { ensureSchema, getPool, verifyPassword } from './_db.mjs';
+import { findProfesorByUsuario, verifyPassword } from './_db.mjs';
 import { createSessionCookie, json } from './_auth.mjs';
 
 export default async (req) => {
@@ -7,7 +7,6 @@ export default async (req) => {
   }
 
   try {
-    await ensureSchema();
     const body = await req.json().catch(() => ({}));
     const usuario = String(body.usuario || '').trim();
     const contrasena = String(body.contrasena || '');
@@ -16,12 +15,7 @@ export default async (req) => {
       return json({ ok: false, error: 'Debe ingresar su nombre de usuario y contraseña.' }, 400);
     }
 
-    const db = getPool();
-    const res = await db.query(
-      'SELECT id_profesor, usuario, contrasena, nombre_completo FROM profesores WHERE usuario = $1 LIMIT 1',
-      [usuario]
-    );
-    const profesor = res.rows[0];
+    const profesor = await findProfesorByUsuario(usuario);
 
     if (!profesor || !verifyPassword(contrasena, profesor.contrasena)) {
       return json(
@@ -43,6 +37,6 @@ export default async (req) => {
       { 'Set-Cookie': createSessionCookie(profesor, req) }
     );
   } catch (err) {
-    return json({ ok: false, error: err.message || 'Error al iniciar sesión' }, 500);
+    return json({ ok: false, error: err.message || 'Error al iniciar sesión' }, err.status || 500);
   }
 };

@@ -5,6 +5,7 @@
   "description": "Sistema de registro y consulta de estudiantes UNEFA adaptado para Netlify + Netlify Functions",
   "type": "module",
   "dependencies": {
+    "@netlify/blobs": "^8.1.0",
     "pg": "^8.13.1"
   }
 }
