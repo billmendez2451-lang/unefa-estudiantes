@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultar Histórico | UNEFA</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">UNEFA - Base de Datos Estudiantil</span>
+        <span class="brand-subtitle">7ma Etapa de Diseño · Control Académico</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="dashboard.html" class="nav-link">Estudiantes</a>
+        <a href="historico.html" class="nav-link active">Consultar Histórico</a>
+        <span id="profesor-pill" class="user-pill">Prof. UNEFA</span>
+        <button type="button" id="btn-logout" class="nav-link nav-logout">Cerrar sesión</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="hist-error" class="alert alert-error no-print hidden" role="alert"></div>
+
+    <section class="card">
+      <div class="print-only-header">
+        <h1>Universidad Nacional Experimental Politécnica de la Fuerza Armada (UNEFA)</h1>
+        <p id="print-hist-subtitle">Reporte Histórico de Movimientos</p>
+      </div>
+
+      <div class="card-header no-print">
+        <h2 id="hist-titulo">Histórico de Estudiantes y Operaciones (0)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="dashboard.html" class="btn btn-secondary">Volver a Estudiantes</a>
+          <button type="button" id="btn-imprimir-hist" class="btn btn-print" title="Imprimir reporte histórico">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Imprimir Histórico</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="hist-filtro-form" class="filter-bar no-print">
+        <div class="form-group">
+          <label for="buscar">Cédula o Nombre</label>
+          <input type="text" id="buscar" class="form-control" placeholder="Buscar...">
+        </div>
+
+        <div class="form-group">
+          <label for="accion">Acción</label>
+          <select id="accion" class="form-control">
+            <option value="">Todas</option>
+            <option value="REGISTRO">REGISTRO</option>
+            <option value="MODIFICACION">MODIFICACION</option>
+            <option value="ELIMINACION">ELIMINACION</option>
+            <option value="CONSULTA">CONSULTA</option>
+            <option value="IMPRESION">IMPRESION</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="carrera">Carrera</label>
+          <select id="carrera" class="form-control">
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="desde">Desde</label>
+          <input type="date" id="desde" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="hasta">Hasta</label>
+          <input type="date" id="hasta" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <button type="button" id="btn-limpiar" class="btn btn-secondary hidden">Limpiar</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha y Hora</th>
+              <th>Acción</th>
+              <th>Cédula</th>
+              <th>Nombre</th>
+              <th>Carrera</th>
+              <th>Profesor</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody id="hist-tbody">
+            <tr>
+              <td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Cargando...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+    (async function () {
+      const { escapeHtml, formatFecha, apiFetch, requireProfesorSession, bindLogout, registrarImpresion } = window.UnefaApp;
+
+      const profesor = await requireProfesorSession();
+      if (!profesor) return;
+      bindLogout();
+
+      const errorBox = document.getElementById('hist-error');
+      const tbody = document.getElementById('hist-tbody');
+      const titulo = document.getElementById('hist-titulo');
+      const carreraSelect = document.getElementById('carrera');
+      const btnLimpiar = document.getElementById('btn-limpiar');
+      let carrerasCargadas = false;
+
+      async function cargarHistorico() {
+        errorBox.classList.add('hidden');
+        const buscar = document.getElementById('buscar').value.trim();
+        const accion = document.getElementById('accion').value;
+        const carrera = carreraSelect.value;
+        const desde = document.getElementById('desde').value;
+        const hasta = document.getElementById('hasta').value;
+
+        btnLimpiar.classList.toggle('hidden', !buscar && !accion && !carrera && !desde && !hasta);
+
+        const params = new URLSearchParams();
+        if (buscar) params.set('buscar', buscar);
+        if (accion) params.set('accion', accion);
+        if (carrera) params.set('carrera', carrera);
+        if (desde) params.set('desde', desde);
+        if (hasta) params.set('hasta', hasta);
+
+        try {
+          const data = await apiFetch(`/api/historico?${params.toString()}`);
+
+          if (!carrerasCargadas) {
+            data.carreras.forEach((c) => {
+              carreraSelect.add(new Option(c.nombre_carrera, c.nombre_carrera));
+            });
+            carrerasCargadas = true;
+          }
+
+          titulo.textContent = `Histórico de Estudiantes y Operaciones (${data.registros.length})`;
+
+          if (data.registros.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align:center; color:#64748b; padding:24px;">
+                  Aún no hay movimientos registrados con estos criterios.
+                </td>
+              </tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.registros
+            .map((reg) => {
+              const badgeClass = `badge-${String(reg.accion || '').toLowerCase()}`;
+              return `
+                <tr>
+                  <td>${escapeHtml(formatFecha(reg.fecha_hora))}</td>
+                  <td><span class="badge ${escapeHtml(badgeClass)}">${escapeHtml(reg.accion)}</span></td>
+                  <td><strong>${escapeHtml(reg.cedula)}</strong></td>
+                  <td>${escapeHtml(reg.nombre)}</td>
+                  <td>${escapeHtml(reg.carrera)}</td>
+                  <td>${escapeHtml(reg.realizado_por)}</td>
+                  <td>${escapeHtml(reg.observacion || '')}</td>
+                </tr>`;
+            })
+            .join('');
+        } catch (err) {
+          errorBox.textContent = err.message;
+          errorBox.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('hist-filtro-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        cargarHistorico();
+      });
+
+      btnLimpiar.addEventListener('click', () => {
+        document.getElementById('hist-filtro-form').reset();
+        cargarHistorico();
+      });
+
+      document.getElementById('btn-imprimir-hist').addEventListener('click', async () => {
+        document.getElementById('print-hist-subtitle').textContent =
+          `Reporte Histórico de Movimientos · Fecha de impresión: ${new Date().toLocaleString('es-VE')}`;
+        await registrarImpresion('historico');
+        window.print();
+      });
+
+      await cargarHistorico();
+    })();
+  </script>
+</body>
+</html>

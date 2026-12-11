@@ -1,0 +1,509 @@
+/* ==========================================================================
+   Estilos - Sistema de Gestión de Estudiantes UNEFA (Netlify)
+   ========================================================================== */
+
+:root {
+  --unefa-azul: #0b2d5b;
+  --unefa-azul-oscuro: #071e3d;
+  --unefa-azul-claro: #1a4b8c;
+  --unefa-dorado: #c99700;
+  --fondo: #f3f6fa;
+  --blanco: #ffffff;
+  --borde: #d9e1ec;
+  --texto: #1e293b;
+  --texto-suave: #64748b;
+  --exito-bg: #e7f6ec;
+  --exito-txt: #146c2e;
+  --error-bg: #fdecec;
+  --error-txt: #a61b1b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--fondo);
+  color: var(--texto);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- Login / Página de inicio ---------- */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(135deg, var(--unefa-azul-oscuro) 0%, var(--unefa-azul) 60%, var(--unefa-azul-claro) 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--blanco);
+  border-radius: 12px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.login-header {
+  background: var(--unefa-azul);
+  color: var(--blanco);
+  padding: 28px 24px 22px;
+  text-align: center;
+  border-bottom: 4px solid var(--unefa-dorado);
+}
+
+.login-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fde68a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.login-header h1 {
+  font-size: 1.4rem;
+  margin-bottom: 4px;
+}
+
+.login-header p {
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+
+.login-body {
+  padding: 26px 24px 28px;
+}
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  background: var(--unefa-azul);
+  color: var(--blanco);
+  border-bottom: 4px solid var(--unefa-dorado);
+  padding: 14px 24px;
+}
+
+.topbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  color: var(--blanco);
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: var(--unefa-dorado);
+  color: #111827;
+  font-weight: 600;
+}
+
+.user-pill {
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.nav-logout {
+  background: #b91c1c;
+}
+
+.nav-logout:hover {
+  background: #991b1b;
+  color: var(--blanco);
+}
+
+/* ---------- Contenedor principal y tarjetas ---------- */
+.container {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 20px 40px;
+}
+
+.grid-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .grid-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.card-header h2 {
+  font-size: 1.1rem;
+  color: var(--unefa-azul);
+}
+
+/* ---------- Formularios ---------- */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--texto);
+  margin-bottom: 5px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.94rem;
+  font-family: inherit;
+  background: var(--blanco);
+  color: var(--texto);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--unefa-azul-claro);
+  box-shadow: 0 0 0 3px rgba(26, 75, 140, 0.14);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.filter-bar .form-group {
+  margin-bottom: 0;
+  flex: 1 1 170px;
+}
+
+/* ---------- Botones e íconos ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--unefa-azul);
+  color: var(--blanco);
+}
+
+.btn-primary:hover {
+  background: var(--unefa-azul-claro);
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: var(--texto);
+}
+
+.btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+.btn-print {
+  background: #0f766e;
+  color: var(--blanco);
+}
+
+.btn-print:hover {
+  background: #115e59;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.btn-edit {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.btn-edit:hover {
+  background: #bae6fd;
+}
+
+.btn-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.btn-danger:hover {
+  background: #fecaca;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.icon-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* ---------- Alertas ---------- */
+.alert {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: var(--exito-bg);
+  color: var(--exito-txt);
+  border: 1px solid #b7e4c7;
+}
+
+.alert-error {
+  background: var(--error-bg);
+  color: var(--error-txt);
+  border: 1px solid #f5c2c7;
+}
+
+/* ---------- Resumen de carreras ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-box {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--unefa-azul);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--unefa-azul);
+}
+
+/* ---------- Tablas ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--borde);
+}
+
+th {
+  background: #f8fafc;
+  color: var(--unefa-azul);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+tr:hover td {
+  background: #f8fafc;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.badge-registro { background: #dcfce7; color: #166534; }
+.badge-modificacion { background: #dbeafe; color: #1e40af; }
+.badge-eliminacion { background: #fee2e2; color: #991b1b; }
+.badge-consulta { background: #fef9c3; color: #854d0e; }
+.badge-impresion { background: #ccfbf1; color: #115e59; }
+.badge-activo { background: #dcfce7; color: #166534; }
+.badge-inactivo { background: #e2e8f0; color: #475569; }
+
+/* ---------- Encabezado exclusivo para impresión ---------- */
+.print-only-header {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .no-print,
+  .topbar,
+  .filter-bar,
+  .actions-col,
+  .actions-cell,
+  .form-panel {
+    display: none !important;
+  }
+
+  .grid-layout {
+    display: block;
+  }
+
+  .container {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .print-only-header {
+    display: block;
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #000000;
+  }
+
+  .print-only-header h1 {
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+  }
+
+  .print-only-header p {
+    font-size: 0.85rem;
+    color: #333333;
+  }
+
+  table {
+    font-size: 0.85rem;
+  }
+
+  th,
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 9px;
+  }
+}

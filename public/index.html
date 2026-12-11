@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso Docente | Base de Datos UNEFA</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <header class="login-header">
+      <span class="login-badge">Acceso Exclusivo Profesor</span>
+      <h1>UNEFA - Estudiantes</h1>
+      <p>Sistema de Registro y Consulta Académica</p>
+    </header>
+
+    <section class="login-body">
+      <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="usuario">Nombre de usuario</label>
+          <input
+            type="text"
+            id="usuario"
+            name="usuario"
+            class="form-control"
+            placeholder="Ej: profesor"
+            required
+            autofocus
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contrasena">Contraseña</label>
+          <input
+            type="password"
+            id="contrasena"
+            name="contrasena"
+            class="form-control"
+            placeholder="Ingrese su contraseña"
+            required
+          >
+        </div>
+
+        <button type="submit" id="btn-login" class="btn btn-primary btn-block">
+          Ingresar a la Base de Datos
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+    (async function () {
+      try {
+        const res = await fetch('/api/auth-me', { credentials: 'same-origin' });
+        if (res.ok) {
+          window.location.href = 'dashboard.html';
+          return;
+        }
+      } catch {
+        // Seguir en la pantalla de login
+      }
+
+      const form = document.getElementById('login-form');
+      const errorBox = document.getElementById('login-error');
+      const btnLogin = document.getElementById('btn-login');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.classList.add('hidden');
+        btnLogin.disabled = true;
+        btnLogin.textContent = 'Verificando...';
+
+        try {
+          await window.UnefaApp.apiFetch('/api/auth-login', {
+            method: 'POST',
+            body: JSON.stringify({
+              usuario: document.getElementById('usuario').value.trim(),
+              contrasena: document.getElementById('contrasena').value,
+            }),
+          });
+          window.location.href = 'dashboard.html';
+        } catch (err) {
+          errorBox.textContent = err.message;
+          errorBox.classList.remove('hidden');
+          btnLogin.disabled = false;
+          btnLogin.textContent = 'Ingresar a la Base de Datos';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

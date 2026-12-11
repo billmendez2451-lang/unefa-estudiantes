@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Estudiantes | UNEFA</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">UNEFA - Base de Datos Estudiantil</span>
+        <span class="brand-subtitle">7ma Etapa de Diseño · Control Académico</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="dashboard.html" class="nav-link active">Estudiantes</a>
+        <a href="historico.html" class="nav-link">Consultar Histórico</a>
+        <span id="profesor-pill" class="user-pill">Prof. UNEFA</span>
+        <button type="button" id="btn-logout" class="nav-link nav-logout">Cerrar sesión</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="stats-grid" class="stats-grid no-print" aria-label="Resumen por carrera"></section>
+
+    <div id="msg-exito" class="alert alert-success no-print hidden" role="status"></div>
+    <div id="msg-error" class="alert alert-error no-print hidden" role="alert"></div>
+
+    <div class="grid-layout">
+      <!-- Formulario de registro / edición -->
+      <section class="card form-panel no-print">
+        <div class="card-header">
+          <h2 id="form-titulo">Registrar Estudiante</h2>
+        </div>
+
+        <form id="estudiante-form">
+          <input type="hidden" id="edit-id" value="">
+
+          <div class="form-group">
+            <label for="id_carrera">Carrera</label>
+            <select id="id_carrera" class="form-control" required>
+              <option value="">-- Seleccione una carrera --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cedula">Cédula</label>
+            <input type="text" id="cedula" class="form-control" placeholder="Ej: V-28123456" required>
+          </div>
+
+          <div class="form-group">
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" class="form-control" placeholder="Ej: María Pérez" required>
+          </div>
+
+          <div id="estado-group" class="form-group hidden">
+            <label for="estado">Estado</label>
+            <select id="estado" class="form-control">
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" id="btn-guardar" class="btn btn-primary" style="flex:1;">Guardar Estudiante</button>
+            <button type="button" id="btn-cancelar-edit" class="btn btn-secondary hidden">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Listado y consulta -->
+      <section class="card">
+        <div class="print-only-header">
+          <h1>Universidad Nacional Experimental Politécnica de la Fuerza Armada (UNEFA)</h1>
+          <p id="print-subtitle">Listado Oficial de Estudiantes Registrados</p>
+        </div>
+
+        <div class="card-header no-print">
+          <h2 id="listado-titulo">Estudiantes Registrados (0)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="historico.html" class="btn btn-secondary">Consultar Histórico</a>
+            <button type="button" id="btn-imprimir-listado" class="btn btn-print" title="Imprimir listado">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Imprimir</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="filtro-form" class="filter-bar no-print">
+          <div class="form-group">
+            <label for="buscar">Buscar por Cédula o Nombre</label>
+            <input type="text" id="buscar" class="form-control" placeholder="Cédula o nombre...">
+          </div>
+
+          <div class="form-group">
+            <label for="filtro_carrera">Filtrar por Carrera</label>
+            <select id="filtro_carrera" class="form-control">
+              <option value="0">Todas las carreras</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Consultar</button>
+          <button type="button" id="btn-limpiar" class="btn btn-secondary hidden">Limpiar</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Carrera</th>
+                <th>Estado</th>
+                <th>Fecha Registro</th>
+                <th class="actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="estudiantes-tbody">
+              <tr>
+                <td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Cargando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+    (async function () {
+      const { escapeHtml, formatFecha, apiFetch, requireProfesorSession, bindLogout, registrarImpresion, imprimirFichaIndividual } = window.UnefaApp;
+
+      const profesor = await requireProfesorSession();
+      if (!profesor) return;
+      bindLogout();
+
+      const msgExito = document.getElementById('msg-exito');
+      const msgError = document.getElementById('msg-error');
+      const form = document.getElementById('estudiante-form');
+      const editIdInput = document.getElementById('edit-id');
+      const carreraSelect = document.getElementById('id_carrera');
+      const filtroCarreraSelect = document.getElementById('filtro_carrera');
+      const estadoGroup = document.getElementById('estado-group');
+      const btnGuardar = document.getElementById('btn-guardar');
+      const btnCancelarEdit = document.getElementById('btn-cancelar-edit');
+      const formTitulo = document.getElementById('form-titulo');
+      const tbody = document.getElementById('estudiantes-tbody');
+      const statsGrid = document.getElementById('stats-grid');
+      const listadoTitulo = document.getElementById('listado-titulo');
+      const btnLimpiar = document.getElementById('btn-limpiar');
+
+      let carrerasCargadas = false;
+      let estudiantesActuales = [];
+
+      function mostrarMensaje(tipo, texto) {
+        msgExito.classList.add('hidden');
+        msgError.classList.add('hidden');
+        if (!texto) return;
+        const target = tipo === 'ok' ? msgExito : msgError;
+        target.textContent = texto;
+        target.classList.remove('hidden');
+      }
+
+      function resetFormulario() {
+        editIdInput.value = '';
+        form.reset();
+        estadoGroup.classList.add('hidden');
+        btnCancelarEdit.classList.add('hidden');
+        formTitulo.textContent = 'Registrar Estudiante';
+        btnGuardar.textContent = 'Guardar Estudiante';
+      }
+
+      function cargarSelectCarreras(carreras) {
+        if (carrerasCargadas) return;
+        carreras.forEach((c) => {
+          const opt1 = new Option(c.nombre_carrera, c.id_carrera);
+          const opt2 = new Option(c.nombre_carrera, c.id_carrera);
+          carreraSelect.add(opt1);
+          filtroCarreraSelect.add(opt2);
+        });
+        carrerasCargadas = true;
+      }
+
+      async function cargarDatos(esConsulta = false) {
+        const buscar = document.getElementById('buscar').value.trim();
+        const carrera = filtroCarreraSelect.value;
+        btnLimpiar.classList.toggle('hidden', !buscar && carrera === '0');
+
+        const params = new URLSearchParams();
+        if (buscar) params.set('buscar', buscar);
+        if (carrera !== '0') params.set('carrera', carrera);
+        if (esConsulta) params.set('consultar', '1');
+
+        try {
+          const data = await apiFetch(`/api/estudiantes?${params.toString()}`);
+          cargarSelectCarreras(data.carreras);
+          estudiantesActuales = data.estudiantes;
+
+          statsGrid.innerHTML = data.conteo
+            .map(
+              (s) => `
+              <div class="stat-box">
+                <div class="stat-label">${escapeHtml(s.nombre_carrera)}</div>
+                <div class="stat-value">${Number(s.total)}</div>
+              </div>`
+            )
+            .join('');
+
+          listadoTitulo.textContent = `Estudiantes Registrados (${data.estudiantes.length})`;
+
+          if (data.estudiantes.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" style="text-align:center; color:#64748b; padding:24px;">
+                  No hay estudiantes registrados con los filtros seleccionados.
+                </td>
+              </tr>`;
+            return;
+          }
+
+          tbody.innerHTML = data.estudiantes
+            .map(
+              (est) => `
+              <tr>
+                <td><strong>${escapeHtml(est.cedula)}</strong></td>
+                <td>${escapeHtml(est.nombre)}</td>
+                <td>${escapeHtml(est.nombre_carrera)}</td>
+                <td>
+                  <span class="badge ${est.estado === 'Activo' ? 'badge-activo' : 'badge-inactivo'}">
+                    ${escapeHtml(est.estado)}
+                  </span>
+                </td>
+                <td>${escapeHtml(formatFecha(est.fecha_registro))}</td>
+                <td class="actions-cell">
+                  <button type="button" class="btn btn-sm btn-print" data-action="print" data-id="${est.id_estudiante}" title="Imprimir ficha">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                      <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-edit" data-action="edit" data-id="${est.id_estudiante}">Editar</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${est.id_estudiante}">Eliminar</button>
+                </td>
+              </tr>`
+            )
+            .join('');
+        } catch (err) {
+          mostrarMensaje('error', err.message);
+        }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        mostrarMensaje('', '');
+        const editId = editIdInput.value;
+        const payload = {
+          id_carrera: Number(carreraSelect.value),
+          cedula: document.getElementById('cedula').value.trim(),
+          nombre: document.getElementById('nombre').value.trim(),
+        };
+
+        try {
+          if (editId) {
+            payload.id_estudiante = Number(editId);
+            payload.estado = document.getElementById('estado').value;
+            await apiFetch('/api/estudiantes', { method: 'PUT', body: JSON.stringify(payload) });
+            mostrarMensaje('ok', `Datos de ${payload.nombre} actualizados correctamente.`);
+          } else {
+            await apiFetch('/api/estudiantes', { method: 'POST', body: JSON.stringify(payload) });
+            mostrarMensaje('ok', `Estudiante ${payload.nombre} (${payload.cedula}) registrado correctamente.`);
+          }
+          resetFormulario();
+          await cargarDatos();
+        } catch (err) {
+          mostrarMensaje('error', err.message);
+        }
+      });
+
+      btnCancelarEdit.addEventListener('click', resetFormulario);
+
+      document.getElementById('filtro-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        cargarDatos(true);
+      });
+
+      btnLimpiar.addEventListener('click', () => {
+        document.getElementById('buscar').value = '';
+        filtroCarreraSelect.value = '0';
+        cargarDatos(false);
+      });
+
+      document.getElementById('btn-imprimir-listado').addEventListener('click', async () => {
+        document.getElementById('print-subtitle').textContent =
+          `Listado Oficial de Estudiantes Registrados · Fecha de impresión: ${new Date().toLocaleString('es-VE')}`;
+        await registrarImpresion('listado');
+        window.print();
+      });
+
+      tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        const est = estudiantesActuales.find((item) => Number(item.id_estudiante) === id);
+        if (!est) return;
+
+        if (btn.dataset.action === 'print') {
+          imprimirFichaIndividual(est);
+        } else if (btn.dataset.action === 'edit') {
+          editIdInput.value = est.id_estudiante;
+          carreraSelect.value = String(est.id_carrera);
+          document.getElementById('cedula').value = est.cedula;
+          document.getElementById('nombre').value = est.nombre;
+          document.getElementById('estado').value = est.estado;
+          estadoGroup.classList.remove('hidden');
+          btnCancelarEdit.classList.remove('hidden');
+          formTitulo.textContent = 'Editar Estudiante';
+          btnGuardar.textContent = 'Guardar Cambios';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (btn.dataset.action === 'delete') {
+          if (!window.confirm(`¿Está seguro de eliminar a ${est.nombre}? Esta acción quedará registrada en el histórico.`)) {
+            return;
+          }
+          try {
+            await apiFetch('/api/estudiantes', {
+              method: 'DELETE',
+              body: JSON.stringify({ id_estudiante: id }),
+            });
+            mostrarMensaje('ok', `Estudiante ${est.nombre} eliminado del listado (guardado en el histórico).`);
+            await cargarDatos();
+          } catch (err) {
+            mostrarMensaje('error', err.message);
+          }
+        }
+      });
+
+      await cargarDatos();
+    })();
+  </script>
+</body>
+</html>
